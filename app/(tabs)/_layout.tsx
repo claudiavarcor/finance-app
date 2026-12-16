@@ -2,10 +2,13 @@ import { Tabs, useRouter } from 'expo-router';
 import { Home, PieChart, Plus, Sparkles, Target } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, shadows } from '../../src/theme/tokens';
 
 export default function TabLayout() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, 16);
 
   return (
     <Tabs
@@ -14,8 +17,8 @@ export default function TabLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
-          height: 68,
-          paddingBottom: 10,
+          height: 60 + bottomInset,
+          paddingBottom: bottomInset,
           paddingTop: 8,
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
