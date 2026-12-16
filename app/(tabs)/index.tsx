@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Flame,
   Sparkles,
+  Sprout,
   Target,
   TrendingDown,
   TrendingUp,
@@ -204,35 +205,7 @@ export default function HomeScreen() {
         {/* 5. Insights de los 3 Subagentes (Compacto / Colapsable) */}
         <View style={styles.insightsHeaderRow}>
           <View style={styles.sectionTitleRow}>
-            <Svg width={22} height={22} viewBox="0 0 24 24">
-              <Defs>
-                <RadialGradient id="seedBody" cx="35%" cy="30%" r="70%">
-                  <Stop offset="0%" stopColor="#A7F3D0" />
-                  <Stop offset="40%" stopColor="#10B981" />
-                  <Stop offset="100%" stopColor="#064E3B" />
-                </RadialGradient>
-                <LinearGradient id="seedHighlight" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
-                  <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-                </LinearGradient>
-              </Defs>
-              {/* Sombra suave 3D */}
-              <Ellipse cx="12" cy="21" rx="6" ry="1.8" fill="#064E3B" fillOpacity="0.22" />
-              {/* Cuerpo de la semilla en 3D */}
-              <Path
-                d="M12 3C8.5 7 6 11.2 6 14.5C6 18.1 8.7 20.5 12 20.5C15.3 20.5 18 18.1 18 14.5C18 11.2 15.5 7 12 3Z"
-                fill="url(#seedBody)"
-              />
-              {/* Brillo especular 3D */}
-              <Ellipse
-                cx="9.8"
-                cy="12.2"
-                rx="1.7"
-                ry="3.4"
-                transform="rotate(-18 9.8 12.2)"
-                fill="url(#seedHighlight)"
-              />
-            </Svg>
+            <Sprout color="#10B981" size={18} />
             <Text style={styles.sectionHeader}>Consejo del día</Text>
           </View>
           {report.insights.length > 1 && (

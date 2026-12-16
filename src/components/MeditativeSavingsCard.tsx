@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Svg, {
   Circle,
   Defs,
@@ -21,6 +21,11 @@ interface MeditativeSavingsCardProps {
 
 const WEEK_DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const DEFAULT_WEEKLY = [true, true, false, true, true, true, false];
+const MONTHS = [
+  'Enero', 'Febrero', 'Marzo', 'Abril',
+  'Mayo', 'Junio', 'Julio', 'Agosto',
+  'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+];
 
 export const MeditativeSavingsCard: React.FC<MeditativeSavingsCardProps> = ({
   savedAmount,
@@ -28,6 +33,27 @@ export const MeditativeSavingsCard: React.FC<MeditativeSavingsCardProps> = ({
 }) => {
   const piggyFloat = useRef(new Animated.Value(0)).current;
   const coinsFloat = useRef(new Animated.Value(0)).current;
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const calendarAnim = useRef(new Animated.Value(0)).current;
+
+  const toggleCalendar = (open: boolean) => {
+    if (open) {
+      setCalendarOpen(true);
+      Animated.timing(calendarAnim, {
+        toValue: 1,
+        duration: 320,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+    } else {
+      Animated.timing(calendarAnim, {
+        toValue: 0,
+        duration: 240,
+        easing: Easing.in(Easing.cubic),
+        useNativeDriver: true,
+      }).start(() => setCalendarOpen(false));
+    }
+  };
 
   useEffect(() => {
     const piggyAnim = Animated.loop(
@@ -248,7 +274,11 @@ export const MeditativeSavingsCard: React.FC<MeditativeSavingsCardProps> = ({
       </Animated.View>
 
       {/* Etiqueta semitransparente inferior: Texto a la izquierda + Calendario semanal a la derecha */}
-      <View style={styles.textOverlay}>
+      <TouchableOpacity
+        style={styles.textOverlay}
+        activeOpacity={0.85}
+        onPress={() => toggleCalendar(true)}
+      >
         <View style={styles.leftInfo}>
           <Text style={styles.label}>DINERO AHORRADO</Text>
           <Text style={styles.amount}>
@@ -286,7 +316,64 @@ export const MeditativeSavingsCard: React.FC<MeditativeSavingsCardProps> = ({
             );
           })}
         </View>
-      </View>
+      </TouchableOpacity>
+
+      {calendarOpen && (
+        <Animated.View
+          style={[
+            styles.yearOverlay,
+            {
+              opacity: calendarAnim,
+              transform: [
+                {
+                  translateY: calendarAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [18, 0],
+                  }),
+                },
+                {
+                  scale: calendarAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0.97, 1],
+                  }),
+                },
+              ],
+            },
+          ]}
+        >
+          <View style={styles.yearHeader}>
+            <Text style={styles.yearTitle}>📅 Ahorro anual 2026</Text>
+            <TouchableOpacity onPress={() => toggleCalendar(false)} style={styles.closeBtn}>
+              <Text style={styles.closeBtnText}>Cerrar</Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            contentContainerStyle={styles.monthsGrid}
+            showsVerticalScrollIndicator={false}
+          >
+            {MONTHS.map((month, idx) => {
+              const completed = idx < 11;
+              return (
+                <View key={month} style={styles.monthCard}>
+                  <Text style={styles.monthName}>{month}</Text>
+                  <View style={styles.monthDots}>
+                    {[0, 1, 2, 3].map((w) => (
+                      <View
+                        key={w}
+                        style={[
+                          styles.monthDot,
+                          completed || w < 2 ? styles.monthDotDone : styles.monthDotEmpty,
+                        ]}
+                      />
+                    ))}
+                  </View>
+                </View>
+              );
+            })}
+          </ScrollView>
+        </Animated.View>
+      )}
     </View>
   );
 };
@@ -360,5 +447,72 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     borderWidth: 1.5,
     borderColor: 'rgba(255, 255, 255, 0.35)',
+  },
+  yearOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(11, 31, 26, 0.96)',
+    padding: spacing.md,
+    zIndex: 20,
+  },
+  yearHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  yearTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#ECFDF5',
+  },
+  closeBtn: {
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(167, 243, 208, 0.35)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+  },
+  closeBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#A7F3D0',
+  },
+  monthsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingBottom: 6,
+  },
+  monthCard: {
+    width: '31%',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(167, 243, 208, 0.2)',
+    borderRadius: radius.md,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+  },
+  monthName: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#ECFDF5',
+    marginBottom: 6,
+  },
+  monthDots: {
+    flexDirection: 'row',
+    gap: 4,
+  },
+  monthDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  monthDotDone: {
+    backgroundColor: '#34D399',
+  },
+  monthDotEmpty: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
 });
